@@ -1,0 +1,15 @@
+services:
+  orders-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DEMO_MYSQL_ROOT_PASSWORD:?请设置 DEMO_MYSQL_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - ./orders.sql:/docker-entrypoint-initdb.d/10-orders.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -uroot -p\"$$MYSQL_ROOT_PASSWORD\" portfolio_orders -Nse 'SELECT COUNT(*) FROM orders'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
